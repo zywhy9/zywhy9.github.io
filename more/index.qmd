@@ -1,0 +1,48 @@
+---
+title: "More"
+page-layout: full
+body-classes: custom-page more-page
+comments: false
+---
+
+::: {.content-page}
+::: {.page-heading}
+# More
+:::
+
+## Visitor map {#visitor-map}
+
+```{=html}
+<div id="visitor-atlas">
+  <div class="map-controls">
+    <label for="map-scope">Show views for</label>
+    <select id="map-scope" disabled><option value="">Entire website</option></select>
+  </div>
+  <p id="map-summary" aria-live="polite">Loading visitor statistics…</p>
+  <noscript>Enable JavaScript to explore the map.</noscript>
+  <div id="map-results" hidden>
+    <div class="map-canvas">
+      <svg id="map-world" role="img" aria-label="Page views by country or region. The same values are available in the list below."></svg>
+      <div class="map-tip" aria-hidden="true" hidden></div>
+    </div>
+    <div class="map-key" aria-label="Page views">
+      <span><i></i>No data shown</span>
+      <span><i class="level-1"></i>5–24</span>
+      <span><i class="level-2"></i>25–49</span>
+      <span><i class="level-3"></i>50–99</span>
+      <span><i class="level-4"></i>100–999</span>
+      <span><i class="level-5"></i>1,000+</span>
+    </div>
+    <div class="map-info">
+      <div>
+        <label for="map-place">Country or region</label>
+        <select id="map-place"></select>
+      </div>
+      <div id="map-detail" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="map-footnote" id="map-note" hidden></p>
+</div>
+<script defer src="/assets/traffic/map.js"></script>
+```
+:::
