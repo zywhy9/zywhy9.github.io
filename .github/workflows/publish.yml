@@ -5,17 +5,18 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  schedule:
+    - cron: '27 15 * * *'
   workflow_dispatch:
     inputs:
       refresh_analytics:
-        description: "Refresh view counts from GA4 (requires Viewer access)"
+        description: "Refresh view counts via Apps Script (only main publishes)"
         type: boolean
         default: false
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+  pages: read
 
 concurrency:
   group: pages-${{ github.ref }}
@@ -31,6 +32,7 @@ jobs:
       - name: Test visitor statistics
         run: |
           python3 -m unittest discover -s tests
+          node --test tests/traffic.test.cjs
           node --check assets/traffic/views.js
           node --check assets/traffic/map.js
 
@@ -47,38 +49,29 @@ jobs:
         if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.refresh_analytics)
         run: python3 scripts/traffic.py --reuse-published
 
-      - name: Authenticate to Google Analytics
-        id: analytics
-        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.refresh_analytics
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
-        with:
-          workload_identity_provider: ${{ vars.GA4_PROVIDER }}
-          service_account: ${{ vars.GA4_SERVICE_ACCOUNT }}
-          token_format: access_token
-          access_token_scopes: https://www.googleapis.com/auth/analytics.readonly
-          access_token_lifetime: 600s
-          create_credentials_file: false
-          export_environment_variables: false
-
-      - name: Refresh public page-view aggregates
-        if: steps.analytics.outcome == 'success'
+      - name: Refresh public page-view aggregates via Apps Script
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh_analytics)
         env:
-          GA4_PROPERTY_ID: ${{ vars.GA4_PROPERTY_ID }}
-          GA4_ACCESS_TOKEN: ${{ steps.analytics.outputs.access_token }}
+          GA4_SCRIPT_DEPLOYMENT: ${{ secrets.GA4_SCRIPT_DEPLOYMENT }}
+          GA4_SCRIPT_KEY: ${{ secrets.GA4_SCRIPT_KEY }}
         run: python3 scripts/traffic.py
 
       - name: Configure GitHub Pages
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/configure-pages@v6
 
       - name: Upload Pages artifact
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

@@ -1,8 +1,7 @@
 """Build the public visitor map and post counts from the site's GA4 property."""
 
 import argparse
-from collections import Counter, defaultdict
-from datetime import date, datetime, timedelta
+from datetime import date
 from html import unescape
 from http.client import HTTPException
 import json
@@ -10,40 +9,12 @@ import os
 from pathlib import Path
 import re
 from urllib.request import Request, urlopen
-from zoneinfo import ZoneInfo
 
 
 HOST = "zywhy9.github.io"
 SITE = Path("_site")
 OUTPUT = SITE / "assets/traffic/stats.json"
 ARTICLE = re.compile(r"/(?:(?:en|zh)/)?(?:blog|post)/([a-z0-9-]+)(?:/([\w-]+\.html)?)?")
-
-
-def report(dimensions, metrics, **options):
-    prop = os.environ["GA4_PROPERTY_ID"]
-    if not prop.isdigit():
-        raise ValueError("A numeric GA4 property ID is required")
-    body = {
-        "dimensions": [{"name": name} for name in dimensions],
-        "metrics": [{"name": name} for name in metrics],
-        "dateRanges": [{"startDate": "2021-01-01", "endDate": "yesterday"}],
-        "dimensionFilter": {"filter": {
-            "fieldName": "hostName",
-            "stringFilter": {"matchType": "EXACT", "value": HOST},
-        }},
-        **options,
-    }
-    req = Request(
-        f"https://analyticsdata.googleapis.com/v1beta/properties/{prop}:runReport",
-        data=json.dumps(body).encode(),
-        headers={"Authorization": "Bearer " + os.environ["GA4_ACCESS_TOKEN"],
-                 "Content-Type": "application/json"},
-    )
-    with urlopen(req, timeout=75) as response:
-        result = json.load(response)
-    if not result.get("rows") or result.get("metadata", {}).get("dataLossFromOtherRow"):
-        raise ValueError("GA4 returned an empty or incomplete report")
-    return result
 
 
 def published_posts():
@@ -61,27 +32,6 @@ def published_posts():
     return posts
 
 
-class Counts:
-    def __init__(self):
-        self.total = 0
-        self.regions = Counter()
-        self.eligible = set()
-
-    def add(self, region, views, active_users):
-        self.total += views
-        if not re.fullmatch("[A-Z]{2}", region) or region == "ZZ":
-            return
-        self.regions[region] += views
-        # Readers may visit several URLs. Never sum user counts across them.
-        if active_users >= 3:
-            self.eligible.add(region)
-
-    def public(self):
-        return {"views": self.total, "regions": {
-            key: n for key, n in sorted(self.regions.items()) if n >= 5 and key in self.eligible
-        }}
-
-
 def with_posts(posts, totals):
     """Use current titles and wait for a report before showing a new article's first count."""
     result = {}
@@ -91,26 +41,6 @@ def with_posts(posts, totals):
             if len(versions) > 1:
                 result[slug]["versions"] = True
     return result
-
-
-def aggregate(rows, posts, since, through):
-    site = Counts()
-    articles = defaultdict(Counts)
-    for path, region, views, users in rows:
-        site.add(region, views, users)
-        match = ARTICLE.fullmatch(path.lower())
-        if not match or match[1] not in posts:
-            continue
-        slug, page = match.groups()
-        if page and page not in posts[slug][1]:
-            continue
-        articles[slug].add(region, views, users)
-
-    if not articles or not site.total or since > through:
-        raise ValueError("No matching articles or invalid period. Keeping the previous site.")
-    totals = {slug: counts.public() for slug, counts in articles.items()}
-    return {"since": since.isoformat(), "through": through.isoformat(), **site.public(),
-            "posts": with_posts(posts, totals)}
 
 
 def carry_forward(snapshot, posts):
@@ -147,24 +77,34 @@ def reuse_published():
 
 
 def refresh():
-    first = report(["date"], ["screenPageViews"], limit=1,
-                   metricFilter={"filter": {"fieldName": "screenPageViews",
-                                             "numericFilter": {"operation": "GREATER_THAN",
-                                                               "value": {"int64Value": "0"}}}},
-                   orderBys=[{"dimension": {"dimensionName": "date"}}])
-    since = datetime.strptime(first["rows"][0]["dimensionValues"][0]["value"], "%Y%m%d").date()
-    result = report(["pagePath", "countryId"], ["screenPageViews", "activeUsers"], limit=250000)
-    if len(result["rows"]) != result["rowCount"]:
-        raise ValueError("Truncated GA4 report")
-    through = datetime.now(ZoneInfo(result["metadata"]["timeZone"])).date() - timedelta(days=1)
-    rows = ((r["dimensionValues"][0]["value"], r["dimensionValues"][1]["value"],
-             int(r["metricValues"][0]["value"]), int(r["metricValues"][1]["value"]))
-            for r in result["rows"])
-    data = aggregate(rows, published_posts(), since, through)
-    if OUTPUT.exists():
-        old = json.loads(OUTPUT.read_text(encoding="utf-8"))
-        if data["through"] < old["through"] or data["since"] > old["since"]:
-            raise ValueError("The reporting window unexpectedly shrank")
+    """Ask the fixed Apps Script deployment for public counts only."""
+    deployment = os.environ["GA4_SCRIPT_DEPLOYMENT"]
+    key = os.environ["GA4_SCRIPT_KEY"]
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", deployment) or not re.fullmatch(r"[a-f0-9]{64}", key):
+        raise ValueError("Invalid Apps Script configuration")
+    posts = published_posts()
+    versions = {slug: sorted(files) for slug, (_, files) in posts.items()}
+    req = Request(
+        f"https://script.google.com/macros/s/{deployment}/exec",
+        data=json.dumps({"key": key, "posts": versions}).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    try:
+        with urlopen(req, timeout=90) as response:
+            snapshot = json.load(response)
+    except (OSError, HTTPException, ValueError):
+        # Do not log the redirect URL or error response from Google.
+        raise RuntimeError("Apps Script did not return a readable report") from None
+    if not isinstance(snapshot, dict) or "error" in snapshot:
+        raise ValueError("Apps Script rejected the request or GA4 returned an incomplete report")
+    data = carry_forward(snapshot, posts)
+    baseline = json.loads(OUTPUT.read_text(encoding="utf-8"))
+    if data["since"] != baseline["since"] or data["through"] < baseline["through"]:
+        raise ValueError("Unexpected GA4 reporting window")
+    if not data["posts"] or sum(post["views"] for post in data["posts"].values()) > data["views"]:
+        raise ValueError("Empty or inconsistent post totals")
+    if data == baseline:
+        print("Report matches the dated snapshot for every article and region.")
     save(data)
 
 
