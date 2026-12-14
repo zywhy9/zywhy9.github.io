@@ -39,11 +39,15 @@ jobs:
       - name: Render website
         run: quarto render
 
-      # Only the main deployment may exchange GitHub's OIDC identity for a
-      # short-lived Google token. PRs render with the public snapshot.
+      # Content changes must still ship during an Analytics outage. Only
+      # scheduled and manual refreshes on main need a Google token.
+      - name: Reuse current public statistics for content changes
+        if: github.event_name == 'push'
+        run: python3 scripts/traffic.py --reuse-published
+
       - name: Authenticate to Google Analytics
         id: analytics
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.GA4_PROPERTY_ID != ''
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
         with:
           workload_identity_provider: ${{ vars.GA4_PROVIDER }}

@@ -22,7 +22,9 @@ A Blog command creates a draft at `blog/<slug>/index.qmd`. A Publication command
 
 The Blog listing and article headers share one count per post. Each count links to the corresponding map on More. Views include repeat visits to published pages, including legacy Hugo URLs and translations. The reporting period starts on the first day with recorded views for this hostname.
 
-Local builds and pull requests use the dated public snapshot in `assets/traffic/stats.json`. On main, the Pages workflow runs after pushes and daily at 15:27 UTC. With the repository variables `GA4_PROVIDER`, `GA4_SERVICE_ACCOUNT` and `GA4_PROPERTY_ID` configured, it requests a short-lived read-only token through Google Workload Identity Federation. After Quarto renders, `scripts/traffic.py` updates only the deployment artifact through the previous day in the property's time zone. A failed refresh stops deployment and leaves the last published site in place.
+Local builds and pull requests use the dated public snapshot in `assets/traffic/stats.json`. A push to main reuses the latest published counts and falls back to that snapshot if the site is unreachable. Posts appear in the map selector and display a view count once a report records their first view.
+
+Daily runs at 15:27 UTC and manual runs on main refresh the statistics. The workflow uses the repository variables `GA4_PROVIDER`, `GA4_SERVICE_ACCOUNT` and `GA4_PROPERTY_ID` to request a short-lived read-only token through Google Workload Identity Federation. After Quarto renders, `scripts/traffic.py` updates only the deployment artifact through the previous day in the property's time zone. A failed report leaves the last deployment in place. Ordinary content updates can still publish independently.
 
 The only public statistics are page-view totals. A region is shown for a given scope if it has at least five views and at least one contributing path has three or more active users. Smaller groups and unknown regions still count toward the totals. The site does not publish IP addresses or user identifiers. Run `python -m unittest discover -s tests` to check aggregation.
 

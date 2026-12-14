@@ -21,7 +21,7 @@
     get("summary").textContent = "Visitor statistics are temporarily unavailable.";
     return;
   }
-  const posts = Object.entries(data.posts);
+  const posts = Object.entries(data.posts).filter(([, p]) => Number.isSafeInteger(p?.views) && p.views > 0);
   for (const [id, post] of posts) scope.add(new Option(post.title, id));
   scope.disabled = false;
   let current;
@@ -100,7 +100,7 @@
   }
   function fromURL() {
     const id = new URL(location.href).searchParams.get("post");
-    scope.value = Object.hasOwn(data.posts, id) ? id : "";
+    scope.value = posts.some(([slug]) => slug === id) ? id : "";
     render();
   }
   scope.addEventListener("change", () => {

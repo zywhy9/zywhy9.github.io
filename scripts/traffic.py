@@ -1,8 +1,10 @@
 """Build the public visitor map and post counts from the site's GA4 property."""
 
+import argparse
 from collections import Counter, defaultdict
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from html import unescape
+from http.client import HTTPException
 import json
 import os
 from pathlib import Path
@@ -80,6 +82,17 @@ class Counts:
         }}
 
 
+def with_posts(posts, totals):
+    """Use current titles and wait for a report before showing a new article's first count."""
+    result = {}
+    for slug, (title, versions) in posts.items():
+        if slug in totals and totals[slug]["views"] > 0:
+            result[slug] = {"title": title, **totals[slug]}
+            if len(versions) > 1:
+                result[slug]["versions"] = True
+    return result
+
+
 def aggregate(rows, posts, since, through):
     site = Counts()
     articles = defaultdict(Counts)
@@ -95,12 +108,42 @@ def aggregate(rows, posts, since, through):
 
     if not articles or not site.total or since > through:
         raise ValueError("No matching articles or invalid period. Keeping the previous site.")
-    result = {"since": since.isoformat(), "through": through.isoformat(), **site.public(), "posts": {}}
-    for slug, (title, versions) in posts.items():
-        result["posts"][slug] = {"title": title, **articles[slug].public()}
-        if len(versions) > 1:
-            result["posts"][slug]["versions"] = True
-    return result
+    totals = {slug: counts.public() for slug, counts in articles.items()}
+    return {"since": since.isoformat(), "through": through.isoformat(), **site.public(),
+            "posts": with_posts(posts, totals)}
+
+
+def carry_forward(snapshot, posts):
+    """Keep only public counts. Titles and the article list come from this build."""
+    def counts(entry):
+        views, regions = entry["views"], entry["regions"]
+        if type(views) is not int or views < 0 or not isinstance(regions, dict):
+            raise ValueError("Invalid totals")
+        if any(not re.fullmatch("[A-Z]{2}", code) or type(n) is not int or n < 5
+               for code, n in regions.items()) or sum(regions.values()) > views:
+            raise ValueError("Invalid regions")
+        return {"views": views, "regions": regions}
+
+    since, through = (date.fromisoformat(snapshot[k]) for k in ("since", "through"))
+    if since > through or through > date.today() or not isinstance(snapshot["posts"], dict):
+        raise ValueError("Invalid public snapshot")
+    totals = {slug: counts(entry) for slug, entry in snapshot["posts"].items() if slug in posts}
+    return {"since": since.isoformat(), "through": through.isoformat(), **counts(snapshot),
+            "posts": with_posts(posts, totals)}
+
+
+def reuse_published():
+    posts = published_posts()
+    baseline = carry_forward(json.loads(OUTPUT.read_text(encoding="utf-8")), posts)
+    try:
+        with urlopen(f"https://{HOST}/assets/traffic/stats.json", timeout=15) as response:
+            current = carry_forward(json.load(response), posts)
+        if current["through"] < baseline["through"] or current["since"] > baseline["since"]:
+            raise ValueError("Reporting window shrank")
+    except (OSError, HTTPException, KeyError, ValueError, TypeError):
+        print("::warning::Could not verify the live statistics. Using the dated repository snapshot.")
+        current = baseline
+    save(current)
 
 
 def refresh():
@@ -122,10 +165,19 @@ def refresh():
         old = json.loads(OUTPUT.read_text(encoding="utf-8"))
         if data["through"] < old["through"] or data["since"] > old["since"]:
             raise ValueError("The reporting window unexpectedly shrank")
+    save(data)
+
+
+def save(data):
     OUTPUT.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Verified {len(data['posts'])} posts, {data['views']} site views, "
           f"{data['since']} through {data['through']}.")
 
 
 if __name__ == "__main__":
-    refresh()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--reuse-published", action="store_true")
+    if parser.parse_args().reuse_published:
+        reuse_published()
+    else:
+        refresh()
