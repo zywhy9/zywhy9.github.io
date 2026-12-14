@@ -7,6 +7,7 @@
   const svg = get("world");
   const tip = document.querySelector("#visitor-atlas .map-tip");
   const names = new Intl.DisplayNames(["en"], {type: "region"});
+  const regionName = code => code === "CN" ? "China mainland" : names.of(code);
   const views = n => n.toLocaleString("en-US") + (n === 1 ? " view" : " views");
   const date = d => new Date(d).toLocaleDateString("en-US", {dateStyle: "long", timeZone: "UTC"});
   const read = async file => {
@@ -53,7 +54,7 @@
     detail.replaceChildren();
     if (!code) return;
     const label = document.createElement("strong");
-    label.textContent = scope.value ? "Share of post views" : "Most viewed post in " + names.of(code);
+    label.textContent = scope.value ? "Share of post views" : "Most viewed post in " + regionName(code);
     detail.append(label);
     if (scope.value) {
       const share = (100 * current.regions[code] / current.views).toFixed(1);
@@ -68,7 +69,7 @@
         a.textContent = post.title;
         detail.append(a, " (" + views(post.regions[code]) + ")");
       } else {
-        label.textContent = names.of(code);
+        label.textContent = regionName(code);
         detail.append("No individual post has enough data to display here.");
       }
     }
@@ -79,7 +80,7 @@
     const codes = Object.keys(current.regions);
     const selected = place.value;
     codes.sort((a, b) => current.regions[b] - current.regions[a]);
-    place.replaceChildren(...codes.map(code => new Option(names.of(code) + " · " + views(current.regions[code]), code)));
+    place.replaceChildren(...codes.map(code => new Option(regionName(code) + " · " + views(current.regions[code]), code)));
     if (codes.includes(selected)) place.value = selected;
     for (const [code, nodes] of marks) {
       const n = current.regions[code];
@@ -123,7 +124,7 @@
     const code = event.target.dataset.code;
     tip.hidden = !current.regions[code] || event.pointerType === "touch";
     if (tip.hidden) return;
-    tip.textContent = names.of(code) + " · " + views(current.regions[code]);
+    tip.textContent = regionName(code) + " · " + views(current.regions[code]);
     const rect = svg.getBoundingClientRect();
     const x = Math.max(0, Math.min(rect.width - tip.offsetWidth, event.clientX - rect.left + 12));
     tip.style.left = x + "px";
