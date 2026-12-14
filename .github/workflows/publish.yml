@@ -6,8 +6,11 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
-  schedule:
-    - cron: '27 15 * * *'
+    inputs:
+      refresh_analytics:
+        description: "Refresh view counts from GA4 (requires Viewer access)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -39,15 +42,14 @@ jobs:
       - name: Render website
         run: quarto render
 
-      # Content changes must still ship during an Analytics outage. Only
-      # scheduled and manual refreshes on main need a Google token.
+      # Ordinary deployments use the existing dated counts without Google access.
       - name: Reuse current public statistics for content changes
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.refresh_analytics)
         run: python3 scripts/traffic.py --reuse-published
 
       - name: Authenticate to Google Analytics
         id: analytics
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.refresh_analytics
         uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
         with:
           workload_identity_provider: ${{ vars.GA4_PROVIDER }}
