@@ -1,0 +1,88 @@
+---
+title: "What I've Learned Since Starting My First Postdoc"
+description: "If I were looking for a postdoc again, what would I ask about the job, and what would I want to get out of it?"
+date: 2026-12-14
+author: "Yiran Wang"
+categories:
+  - "Academic"
+tags:
+  - "Career"
+  - "Academic Life"
+  - "Research"
+draft: false
+format:
+  html:
+    include-before-body: ../../_includes/back-to-blog.html
+    toc: true
+    toc-depth: 2
+---
+
+Several people I know are looking for postdoc positions right now. It's been a little over two years since I started my first postdoc, and their search has made me think about what I've learned since then and what I value in a research environment.
+
+My background is in statistics, and I've found myself increasingly drawn to collaborative and applied research. These reflections come from that perspective. One thing I keep coming back to is that a postdoc is a job. I need to take responsibility for my own development and for how work fits into the rest of my life.
+
+## Developing a research direction I want to keep pursuing
+
+I spend more time now thinking about my own research program. What do I want to work on over the longer term? What topics would I like people to associate with my work?
+
+For me, the first consideration is whether I actually enjoy working on a topic. The next question is what happens after the first project is finished. Would I still have questions I'd be excited to work on?
+
+During my PhD in statistics, I worked on capture–recapture methods in statistical ecology. It's a fairly specialised area. As a postdoc, I've been learning about causal inference and environmental epidemiology, and I've started thinking about how to bring these interests together.
+
+One question I'd like to explore is how to estimate the causal effects of climate change on population abundance. That would give me a way to return to ecological questions while drawing on what I've learned as a postdoc. I also see room for statisticians to contribute to a problem that many people care about.
+
+## Learning through real data and collaboration
+
+I've come to place more value on access to real data, experience with funding applications, and opportunities to collaborate.
+
+Reading papers gives me a way to keep learning theory and methods. Working with real data raises questions that can be hard to answer from a paper alone. How were the data collected? What do I need to know about the process that generated them? What conventions do people in this field follow?
+
+This is one reason I value working with researchers from other disciplines. Through those conversations, I can learn how people in a field understand their questions, which methods they commonly use, and what they take for granted. Some of this knowledge consists of unwritten rules and working habits that are difficult to appreciate without spending time with the people doing the research.
+
+These collaborations also help me build relationships and gain access to resources that can support future research.
+
+## Trying different ways of doing research
+
+If you're just starting a postdoc, I'd encourage you to try different projects and collaborations. It can be difficult to know whether a particular kind of work suits you before you've actually done it.
+
+I know researchers, including people in biostatistics departments, who initially worked quite independently and developed more collaborations later. Others have built much of their research through collaboration.
+
+In my own case, collaborative and applied projects are a good fit. I find it difficult to work on highly theoretical problems entirely on my own, and I enjoy learning about different fields and talking to different people.
+
+## What a job talk taught me about funding
+
+When I was preparing a job talk, I initially planned to approach it much like an ordinary conference presentation. Some faculty members advised me to think of it as a funding proposal and show the department why someone might fund my research.
+
+They wanted me to answer two questions. What real problem was I trying to solve? Why did it urgently need attention? Their feedback made me rethink how much of the talk I should spend explaining why the problem mattered.
+
+I've also become more interested in how proposals are written and reviewed. At conferences and in conversations with my supervisor, I hear about what goes into an application and how it may be assessed. As I become more conscious of the pressure on research budgets, understanding how to seek funding feels increasingly important for the work I hope to pursue.
+
+## Asking about the job I would actually be doing
+
+If I were looking for a postdoc again, here are a few things I'd ask.
+
+- Is the position tied to a particular project, and how much scope is there to develop my own research interests?
+- What support is available for attending conferences, and how does the supervisor view that kind of academic exchange?
+- Who would I have the chance to collaborate with, and what would we work on together?
+
+I'd take those early discussions seriously, while recognising that there's a limit to how much you can know in advance. There can be a gap between what is discussed before starting a job and what becomes available in practice. A supervisor's working style, and how well it fits your own, can also be difficult to judge from a few conversations.
+
+## Finding a working rhythm that suits me
+
+These days, I try to keep most of my work within normal working hours. I make exceptions when something is urgent, such as a paper deadline approaching. Otherwise, when I go home, I watch videos, play games, or do some exercise. Recently, I've been going bouldering.
+
+Spending more hours on work doesn't automatically lead to useful progress. I need to pay attention to my stress levels and whether I can still think clearly enough to move a project forward.
+
+People will find different rhythms that work for them. My own approach is to leave room for life outside work and adjust when there's a specific reason to do so. This is part of what I mean by treating a postdoc as a job and taking responsibility for myself.
+
+## Recognising my own place in a research community
+
+Another thing I've been thinking about is how much energy to spend worrying about whether I can measure up to other people.
+
+As I become more familiar with a specialised field, its research community becomes easier to picture. I can name the people doing the work, recognise their contributions, and sometimes know them personally.
+
+If asked to list ten people working on a sufficiently specific topic, I might even include myself.
+
+I find that thought helpful when comparisons with others start to feel overwhelming. It reminds me how much I've already learned and that I'm beginning to find my own place in a research community.
+
+I still want to improve. I also recognise that how a career develops involves both ability and luck. Keeping that in mind makes it easier to appreciate my own progress and focus on the research I want to do and the working life I want to build.
