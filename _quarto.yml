@@ -3,9 +3,11 @@ project:
   output-dir: _site
   resources:
     - "shared/heat-smoke-cognition/index.html"
+    - "assets/traffic/"
   render:
     - "*.qmd"
     - "blog/**/*.qmd"
+    - "more/index.qmd"
     - "publications/**/*.qmd"
     - "talks/**/*.qmd"
 
@@ -33,6 +35,8 @@ website:
       - text: CV
         href: assets/files/CV.pdf
         target: _blank
+      - text: More
+        href: more/index.qmd
     right:
       - icon: github
         href: https://github.com/zywhy9

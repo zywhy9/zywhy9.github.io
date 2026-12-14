@@ -6,6 +6,8 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '27 15 * * *'
 
 permissions:
   contents: read
@@ -23,6 +25,12 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
 
+      - name: Test visitor statistics
+        run: |
+          python3 -m unittest discover -s tests
+          node --check assets/traffic/views.js
+          node --check assets/traffic/map.js
+
       - name: Set up Quarto
         uses: quarto-dev/quarto-actions/setup@v2
         with:
@@ -30,6 +38,28 @@ jobs:
 
       - name: Render website
         run: quarto render
+
+      # Only the main deployment may exchange GitHub's OIDC identity for a
+      # short-lived Google token. PRs render with the public snapshot.
+      - name: Authenticate to Google Analytics
+        id: analytics
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.GA4_PROPERTY_ID != ''
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GA4_PROVIDER }}
+          service_account: ${{ vars.GA4_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/analytics.readonly
+          access_token_lifetime: 600s
+          create_credentials_file: false
+          export_environment_variables: false
+
+      - name: Refresh public page-view aggregates
+        if: steps.analytics.outcome == 'success'
+        env:
+          GA4_PROPERTY_ID: ${{ vars.GA4_PROPERTY_ID }}
+          GA4_ACCESS_TOKEN: ${{ steps.analytics.outputs.access_token }}
+        run: python3 scripts/traffic.py
 
       - name: Configure GitHub Pages
         if: github.event_name != 'pull_request'

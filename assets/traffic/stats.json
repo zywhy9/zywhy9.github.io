@@ -1,0 +1,223 @@
+{
+  "since": "2023-11-01",
+  "through": "2026-12-13",
+  "views": 6997,
+  "regions": {
+    "AU": 36,
+    "BR": 12,
+    "CA": 1487,
+    "CN": 1214,
+    "DE": 22,
+    "FR": 6,
+    "GB": 51,
+    "HK": 63,
+    "IN": 19,
+    "IT": 12,
+    "JP": 37,
+    "KR": 8,
+    "PH": 13,
+    "SG": 2174,
+    "US": 1648,
+    "VN": 43
+  },
+  "posts": {
+    "ai-teaching-future-learning": {
+      "title": "What Should We Teach Once AI Becomes a Default Tool?",
+      "views": 282,
+      "regions": {
+        "CA": 110,
+        "CN": 18,
+        "GB": 10,
+        "HK": 8,
+        "SG": 24,
+        "US": 110
+      },
+      "versions": true
+    },
+    "isba-2026-in-nagoya-japan": {
+      "title": "ISBA 2026 in Nagoya, Japan!",
+      "views": 19,
+      "regions": {
+        "CA": 5,
+        "SG": 9
+      }
+    },
+    "2026-coach-terminal": {
+      "title": "Old Enough for Nostalgia",
+      "views": 53,
+      "regions": {
+        "CA": 25,
+        "SG": 19,
+        "US": 7
+      }
+    },
+    "2025-leaving": {
+      "title": "Leaving Yale",
+      "views": 80,
+      "regions": {
+        "CA": 26,
+        "CN": 8,
+        "SG": 15,
+        "US": 23
+      }
+    },
+    "2025-bdsy": {
+      "title": "First BDSY at Yale",
+      "views": 54,
+      "regions": {
+        "CA": 13,
+        "CN": 6,
+        "SG": 23,
+        "US": 9
+      }
+    },
+    "2025-new-paper": {
+      "title": "Finally got my paper published!",
+      "views": 60,
+      "regions": {
+        "CA": 17,
+        "CN": 5,
+        "SG": 19,
+        "US": 15
+      }
+    },
+    "2024-summary": {
+      "title": "A Summary of 2024",
+      "views": 91,
+      "regions": {
+        "CA": 16,
+        "CN": 6,
+        "SG": 26,
+        "US": 38
+      }
+    },
+    "2023-travel": {
+      "title": "Travels in 2023!",
+      "views": 90,
+      "regions": {
+        "CA": 49,
+        "SG": 9,
+        "US": 23
+      }
+    },
+    "2023-conference": {
+      "title": "More conference in 2023!",
+      "views": 90,
+      "regions": {
+        "CA": 41,
+        "SG": 28,
+        "US": 14
+      }
+    },
+    "2023-first-note": {
+      "title": "Wow, This is my first post in 2023!",
+      "views": 44,
+      "regions": {
+        "CA": 12,
+        "CN": 6,
+        "SG": 17,
+        "US": 7
+      }
+    },
+    "conference-report": {
+      "title": "Finish My 2022 Conference Season",
+      "views": 72,
+      "regions": {
+        "CA": 10,
+        "CN": 8,
+        "SG": 37,
+        "US": 6
+      }
+    },
+    "conference-schedule": {
+      "title": "Conference Schedule",
+      "views": 27,
+      "regions": {
+        "CN": 5,
+        "SG": 16
+      }
+    },
+    "back-to-canada": {
+      "title": "Back to Canada",
+      "views": 56,
+      "regions": {
+        "CN": 7,
+        "SG": 32
+      }
+    },
+    "back-to-china": {
+      "title": "Back to China",
+      "views": 41,
+      "regions": {
+        "CN": 5,
+        "SG": 25,
+        "US": 5
+      }
+    },
+    "rhat": {
+      "title": "New Rhat",
+      "views": 41,
+      "regions": {
+        "SG": 28
+      }
+    },
+    "new-car": {
+      "title": "New Car",
+      "views": 44,
+      "regions": {
+        "CN": 6,
+        "SG": 24
+      }
+    },
+    "bayesian-and-frequentist": {
+      "title": "Bayesianism vs Frequentism",
+      "views": 25,
+      "regions": {
+        "SG": 16
+      }
+    },
+    "2021-announcement": {
+      "title": "Some Announcements about Blogs",
+      "views": 26,
+      "regions": {
+        "CN": 5,
+        "SG": 16
+      }
+    },
+    "lady-tea-note-2": {
+      "title": "The Lady Tasting Tea Note 2",
+      "views": 48,
+      "regions": {
+        "SG": 33
+      }
+    },
+    "lady-tea-note-1": {
+      "title": "The Lady Tasting Tea Note 1",
+      "views": 36,
+      "regions": {
+        "SG": 23
+      }
+    },
+    "questions-to-statistics": {
+      "title": "Questions to Statistics",
+      "views": 56,
+      "regions": {
+        "SG": 35
+      }
+    },
+    "new-year": {
+      "title": "New Year 2021",
+      "views": 25,
+      "regions": {
+        "SG": 16
+      }
+    },
+    "new-page": {
+      "title": "Welcome to My New Website",
+      "views": 22,
+      "regions": {
+        "SG": 17
+      }
+    }
+  }
+}
