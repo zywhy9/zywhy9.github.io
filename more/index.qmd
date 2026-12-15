@@ -55,7 +55,7 @@ comments: false
     </div>
     <div class="map-info">
       <div>
-        <label for="map-place">Country or region</label>
+        <label for="map-place">Country or Region</label>
         <select id="map-place"></select>
       </div>
       <div id="map-detail" aria-live="polite"></div>
@@ -63,6 +63,6 @@ comments: false
   </div>
   <p class="map-footnote" id="map-note" hidden></p>
 </div>
-<script defer src="/assets/traffic/map.js?v=globe"></script>
+<script defer src="/assets/traffic/map.js?v=globe-2"></script>
 ```
 :::
