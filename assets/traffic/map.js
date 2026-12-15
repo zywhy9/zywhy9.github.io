@@ -7,7 +7,7 @@
   const svg = get("world");
   const tip = document.querySelector("#visitor-atlas .map-tip");
   const names = new Intl.DisplayNames(["en"], {type: "region"});
-  const regionName = code => code === "CN" ? "China mainland" : names.of(code);
+  const regionName = code => code === "CN" ? "Mainland China" : names.of(code);
   const views = n => n.toLocaleString("en-US") + (n === 1 ? " view" : " views");
   const level = n => n >= 1000 ? 5 : n >= 100 ? 4 : n >= 50 ? 3 : n >= 25 ? 2 : 1;
   const date = d => new Date(d).toLocaleDateString("en-US", {dateStyle: "long", timeZone: "UTC"});
