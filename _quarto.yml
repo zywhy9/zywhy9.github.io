@@ -3,6 +3,7 @@ project:
   output-dir: _site
   resources:
     - "shared/heat-smoke-cognition/index.html"
+    - "assets/oneko/"
     - "assets/traffic/"
   render:
     - "*.qmd"
@@ -55,6 +56,9 @@ website:
 
 format:
   html:
+    include-in-header:
+      - text: |
+          <script defer src="/assets/oneko/oneko.js"></script>
     theme:
       light: [cosmo, theme-light.scss, styles.scss]
       dark: [darkly, theme-dark.scss, styles.scss]

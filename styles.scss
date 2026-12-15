@@ -32,6 +32,63 @@ body {
   font-weight: 500;
 }
 
+.navbar .quarto-navbar-tools {
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (max-width: 375px) {
+  #quarto-header > .navbar {
+    padding-inline: 0.2rem;
+  }
+
+  .navbar .navbar-brand {
+    margin-inline-end: 0.35rem;
+    font-size: 1.1rem;
+  }
+}
+
+.oneko-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--yw-ink);
+}
+
+.oneko-toggle:hover,
+.oneko-toggle:focus-visible {
+  color: var(--yw-primary);
+  background-color: var(--yw-surface);
+}
+
+.oneko-toggle[aria-pressed="true"] {
+  color: var(--yw-accent);
+}
+
+#oneko {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 1010;
+  width: 32px;
+  height: 32px;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media print {
+  .oneko-toggle,
+  #oneko {
+    display: none;
+  }
+}
+
 #quarto-content {
   min-height: calc(100vh - 150px);
 }
