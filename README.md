@@ -20,7 +20,9 @@ A Blog command creates a draft at `blog/<slug>/index.qmd`. A Publication command
 
 ## Optional site cat
 
-The cat button next to the theme switch turns [Oneko](https://github.com/adryd325/oneko.js) on or off. The cat follows the mouse or a tap. With reduced motion enabled it stays asleep in the corner. The feature starts off and stores only the visitor's choice in local browser storage. The adapted script and original sprite are served from `assets/oneko/` with the [upstream MIT license](assets/oneko/LICENSE.txt).
+The cat button next to the theme switch shows or hides the same ginger cat on every page. The cat follows the mouse or a tap. With reduced motion enabled it stays asleep in the corner. The feature starts off and stores only the visitor's on/off choice in local browser storage.
+
+The site serves the adapted [Oneko script](https://github.com/adryd325/oneko.js) and the [Ginger sprite](https://github.com/0xdhrv/oneko/blob/main/docs/skins.md#generated-coat-variants) from `assets/oneko/`. See the [artwork credits and script license](assets/oneko/LICENSE.txt).
 
 ## Page views and the visitor map
 

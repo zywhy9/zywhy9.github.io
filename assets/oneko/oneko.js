@@ -3,7 +3,7 @@
   const theme = document.querySelector(".quarto-navbar-tools .quarto-color-scheme-toggle");
   if (!theme || document.querySelector(".oneko-toggle")) return;
 
-  const sprite = new URL("oneko.gif", document.currentScript.src);
+  const sprite = new URL("ginger.png", document.currentScript.src);
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const preference = "yw.oneko.enabled";
   const zh = document.documentElement.lang.startsWith("zh");
