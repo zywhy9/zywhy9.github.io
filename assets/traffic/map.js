@@ -9,6 +9,7 @@
   const names = new Intl.DisplayNames(["en"], {type: "region"});
   const regionName = code => code === "CN" ? "China mainland" : names.of(code);
   const views = n => n.toLocaleString("en-US") + (n === 1 ? " view" : " views");
+  const level = n => n >= 1000 ? 5 : n >= 100 ? 4 : n >= 50 ? 3 : n >= 25 ? 2 : 1;
   const date = d => new Date(d).toLocaleDateString("en-US", {dateStyle: "long", timeZone: "UTC"});
   const read = async file => {
     const response = await fetch(new URL(file, base));
@@ -25,7 +26,8 @@
   const posts = Object.entries(data.posts).filter(([, p]) => Number.isSafeInteger(p?.views) && p.views > 0);
   for (const [id, post] of posts) scope.add(new Option(post.title, id));
   scope.disabled = false;
-  let current;
+  let current, globe, loading;
+  let useGlobe = false;
   const marks = new Map();
   function shape(tag, attrs) {
     const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
@@ -75,17 +77,69 @@
     }
   }
 
+  function choose(code) {
+    if (!current.regions[code]) return;
+    place.value = code;
+    selectRegion();
+    if (useGlobe) globe?.focus(code);
+  }
+
+  function updateURL() {
+    const url = new URL(location.href);
+    if (scope.value) url.searchParams.set("post", scope.value);
+    else url.searchParams.delete("post");
+    if (useGlobe) url.searchParams.set("view", "globe");
+    else url.searchParams.delete("view");
+    history.replaceState(null, "", url);
+  }
+
+  // Only load spherical geometry on demand. The flat map stays usable during
+  // loading, even if the browser has no canvas support or the request fails.
+  function syncView() {
+    const active = useGlobe && !get("results").hidden;
+    const shown = active && !!globe;
+    const message = get("message");
+    message.hidden = true;
+    tip.hidden = true;
+    get("planar").setAttribute("aria-pressed", String(!useGlobe));
+    get("globe").setAttribute("aria-pressed", String(useGlobe));
+    get("flat").hidden = shown;
+    get("sphere").hidden = !shown;
+    get("results").classList.toggle("show-globe", shown);
+    if (!active) {
+      globe?.hide();
+    } else if (globe) {
+      globe.show(current.regions, place.value);
+    } else {
+      message.hidden = false;
+      message.textContent = "Loading globe…";
+      if (loading) return;
+      loading = Promise.all([import(new URL("globe.mjs", base)), read("globe-land.json")])
+        .then(([module, land]) => {
+          globe = module.createGlobe({land, get, choose, regionName, views, level});
+          syncView();
+        })
+        .catch(() => {
+          loading = null;
+          if (!useGlobe) return;
+          useGlobe = false;
+          updateURL();
+          syncView();
+          message.textContent = "The globe is unavailable. Showing the map instead.";
+          message.hidden = false;
+        });
+    }
+  }
+
   function render() {
     current = data.posts[scope.value] || data;
     const codes = Object.keys(current.regions);
-    const selected = place.value;
-    codes.sort((a, b) => current.regions[b] - current.regions[a]);
+    // A newly selected post always starts at its leading published region.
+    codes.sort((a, b) => current.regions[b] - current.regions[a] || a.localeCompare(b));
     place.replaceChildren(...codes.map(code => new Option(regionName(code) + " · " + views(current.regions[code]), code)));
-    if (codes.includes(selected)) place.value = selected;
     for (const [code, nodes] of marks) {
       const n = current.regions[code];
-      const level = n >= 1000 ? 5 : n >= 100 ? 4 : n >= 50 ? 3 : n >= 25 ? 2 : 1;
-      for (const node of nodes) node.setAttribute("class", n ? "reported level-" + level : "");
+      for (const node of nodes) node.setAttribute("class", n ? "reported level-" + level(n) : "");
     }
     get("summary").textContent = views(current.views) + " since " + date(data.since)
       + " · Updated through " + date(data.through);
@@ -97,29 +151,32 @@
     note.append("Totals include repeat views. Locations are approximate. Small groups and unknown locations are included only in the totals.");
     note.hidden = false;
     get("results").hidden = !count;
+    get("switch").hidden = !count;
     selectRegion();
+    syncView();
   }
   function fromURL() {
-    const id = new URL(location.href).searchParams.get("post");
+    const params = new URL(location.href).searchParams;
+    const id = params.get("post");
+    useGlobe = params.get("view") === "globe";
     scope.value = posts.some(([slug]) => slug === id) ? id : "";
     render();
   }
   scope.addEventListener("change", () => {
-    const url = new URL(location.href);
-    if (scope.value) url.searchParams.set("post", scope.value);
-    else url.searchParams.delete("post");
-    history.replaceState(null, "", url);
+    updateURL();
     render();
   });
+  for (const id of ["planar", "globe"]) {
+    get(id).addEventListener("click", () => {
+      if (useGlobe === (id === "globe")) return;
+      useGlobe = id === "globe";
+      updateURL();
+      syncView();
+    });
+  }
   window.addEventListener("popstate", fromURL);
-  place.addEventListener("change", selectRegion);
-  svg.addEventListener("click", event => {
-    const code = event.target.dataset.code;
-    if (current.regions[code]) {
-      place.value = code;
-      selectRegion();
-    }
-  });
+  place.addEventListener("change", () => choose(place.value));
+  svg.addEventListener("click", event => choose(event.target.dataset.code));
   svg.addEventListener("pointermove", event => {
     const code = event.target.dataset.code;
     tip.hidden = !current.regions[code] || event.pointerType === "touch";

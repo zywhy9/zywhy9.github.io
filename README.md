@@ -38,7 +38,9 @@ To maintain this deployment, keep `GA4_PROPERTY_ID` and `REPORT_KEY_SHA256` in t
 
 The only public statistics are page-view totals. A region is shown for a given scope if it has at least five views and at least one contributing path has three or more active users. Smaller groups and unknown regions still count toward the totals. The site does not publish IP addresses or user identifiers. Run `node --test tests/traffic.test.cjs` and `python -m unittest discover -s tests` to check the script and the publishing workflow.
 
-The static map uses [Natural Earth boundaries](https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/) via [world-atlas 2.0.2](https://github.com/topojson/world-atlas) under the [ISC license](assets/traffic/world-LICENSE.txt). The paths use the Natural Earth projection, with markers for small territories.
+The [flat map](https://zywhy9.github.io/more/#visitor-map) and [interactive globe](https://zywhy9.github.io/more/?view=globe#visitor-map) share the article filter, regional totals and detail panel. Each light represents a published region, placed at a representative point within its main land mass. Selecting a post centers the globe on its leading reported region. Dragging, zooming or picking a region pauses rotation. Visitors can use the arrow keys, +/− and Home, or select a region below the globe. Reduced motion disables automatic rotation and animated transitions by default.
+
+Both views use [Natural Earth boundaries](https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/) via [world-atlas 2.0.2](https://github.com/topojson/world-atlas) under the [ISC license](assets/traffic/world-LICENSE.txt). The map uses the Natural Earth projection with markers for small territories. The globe loads its simplified boundaries and [D3 projection code](assets/traffic/globe-geo-LICENSE.txt) locally on demand. The generated files are checked in. Only changes to the geometry or the projection library require [rebuilding those assets](scripts/build-globe.mjs).
 
 ## Repository history
 
