@@ -18,6 +18,10 @@ On Windows, new content can be created by double-clicking `New Blog Post.cmd` or
 
 A Blog command creates a draft at `blog/<slug>/index.qmd`. A Publication command creates a draft detail page, a `cite.bib` starter, and a `_listing-entry.md` snippet for the appropriate section of the Publications page. The generated files contain a small number of `TODO` markers for article-specific details.
 
+## Optional site cat
+
+The cat button next to the theme switch turns [Oneko](https://github.com/adryd325/oneko.js) on or off. The cat follows the mouse or a tap. With reduced motion enabled it stays asleep in the corner. The feature starts off and stores only the visitor's choice in local browser storage. The adapted script and original sprite are served from `assets/oneko/` with the [upstream MIT license](assets/oneko/LICENSE.txt).
+
 ## Page views and the visitor map
 
 The Blog listing and article headers share one count per post. Each count links to the corresponding map on More. Views include repeat visits to published pages, including legacy Hugo URLs and translations. The reporting period starts on the first day with recorded views for this hostname.
