@@ -84,3 +84,39 @@ test('truncated reports cannot be published', () => {
     assert.deepEqual(invoke([], fixtureKey, partial).output, {error: 'report unavailable'});
   }
 });
+
+test('the globe can locate every named map shape, including small regions', async () => {
+  const {geoDistance, geoOrthographic, geoPath} = await import('../assets/traffic/globe-geo.mjs');
+  const land = JSON.parse(readFileSync('assets/traffic/globe-land.json'));
+  const map = JSON.parse(readFileSync('assets/traffic/world.json'));
+  for (const code of Object.keys(map.shapes).filter(k => k !== '_')) {
+    const [lon, lat] = land[code].center;
+    assert.ok(Math.abs(lon) <= 180 && Math.abs(lat) <= 90, code);
+  }
+  assert.ok(geoDistance(land.SG.center, [103.8, 1.35]) < 0.01);
+  assert.ok(geoDistance(land.HK.center, land.CN.center) > 0.1);
+  const world = {type: 'GeometryCollection', geometries: Object.values(land)};
+  for (const code of ['SG', 'CA', 'BR', 'AU']) {
+    const [lon, lat] = land[code].center;
+    const camera = geoOrthographic().rotate([-lon, -lat]).scale(1);
+    const area = geoPath(camera).area(world);
+    assert.ok(area > 0 && area < Math.PI, code);
+  }
+});
+
+test('globe focus crosses the date line by the short route and reaches the target', async () => {
+  const {orientation} = await import('../assets/traffic/globe.mjs');
+  const from = [170, -10], to = [-160, 50];
+  assert.deepEqual(orientation(from, to, 0), from);
+  assert.deepEqual(orientation(from, to, 0.5), [-175, 20]);
+  assert.deepEqual(orientation(to, from, 0.5), [-175, 20]);
+  assert.deepEqual(orientation(from, to, 1), to);
+});
+
+test('a narrow globe keeps the US light clear of the Canadian label', async () => {
+  const {labelPosition} = await import('../assets/traffic/globe.mjs');
+  const ca = {code: 'CA', x: 122, y: 148}, us = {code: 'US', x: 122, y: 184};
+  const [x, y] = labelPosition(ca, [ca, us], 245, 295, 138, 31);
+  assert.ok(x >= 0 && x + 138 <= 245);
+  assert.ok(y >= 0 && y + 31 < ca.y);
+});

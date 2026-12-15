@@ -17,13 +17,33 @@ comments: false
   <div class="map-controls">
     <label for="map-scope">Show views for</label>
     <select id="map-scope" disabled><option value="">Entire website</option></select>
+    <div id="map-switch" role="group" aria-label="Map view" hidden>
+      <button type="button" aria-pressed="true" aria-controls="map-flat" id="map-planar"><i class="bi bi-map" aria-hidden="true"></i>Map</button>
+      <button type="button" aria-pressed="false" aria-controls="map-sphere" id="map-globe"><i class="bi bi-globe2" aria-hidden="true"></i>Globe</button>
+    </div>
   </div>
   <p id="map-summary" aria-live="polite">Loading visitor statistics…</p>
   <noscript>Enable JavaScript to explore the map.</noscript>
   <div id="map-results" hidden>
-    <div class="map-canvas">
+    <div class="map-canvas" id="map-flat">
       <svg id="map-world" role="img" aria-label="Page views by country or region. The same values are available in the list below."></svg>
       <div class="map-tip" aria-hidden="true" hidden></div>
+    </div>
+    <div id="map-message" role="status" hidden></div>
+    <div id="map-sphere" hidden>
+      <canvas id="map-earth" role="img" tabindex="0" aria-label="Globe of page views by country or region" aria-describedby="map-instructions"></canvas>
+      <div id="map-pin" aria-hidden="true" hidden></div>
+      <div class="globe-controls">
+        <button type="button" id="map-spin" aria-label="Pause rotation" title="Pause rotation">
+          <i aria-hidden="true" class="bi bi-pause-fill"></i><span>Pause</span>
+        </button>
+        <span id="map-instructions">Drag to rotate · Scroll or pinch to zoom<span class="visually-hidden">. Use the arrow keys to rotate, plus and minus to zoom and Home to reset. Choose a country or region below to see its views.</span></span>
+        <div role="group" aria-label="Globe zoom">
+          <button type="button" id="map-minus" title="Zoom out" aria-label="Zoom out"><i aria-hidden="true" class="bi bi-dash-lg"></i></button>
+          <button type="button" id="map-reset" title="Reset view" aria-label="Reset view"><i aria-hidden="true" class="bi bi-arrow-counterclockwise"></i></button>
+          <button type="button" id="map-plus" title="Zoom in" aria-label="Zoom in"><i aria-hidden="true" class="bi bi-plus-lg"></i></button>
+        </div>
+      </div>
     </div>
     <div class="map-key" aria-label="Page views">
       <span><i></i>No data shown</span>
@@ -43,6 +63,6 @@ comments: false
   </div>
   <p class="map-footnote" id="map-note" hidden></p>
 </div>
-<script defer src="/assets/traffic/map.js"></script>
+<script defer src="/assets/traffic/map.js?v=globe"></script>
 ```
 :::
